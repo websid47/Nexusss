@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS | Digital Art Experience</title>
+  <meta name="description" content="An immersive artistic journey through digital realms">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* CSS Custom Properties */
+    :root {
+      --background: #141414;
+      --foreground: #fafafa;
+      --card: #1f1f1f;
+      --primary: #4ade80;
+      --primary-dark: #22c55e;
+      --secondary: #2a2a2a;
+      --muted: #a3a3a3;
+      --accent: #eab308;
+      --border: #404040;
+    }
+
+    /* Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    @media (max-width: 768px) {
+      body { cursor: auto; }
+    }
+
+    ::selection {
+      background: rgba(74, 222, 128, 0.3);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: none;
+    }
+
+    /* Typography */
+    .font-serif {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Custom Cursor */
+    .cursor {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: difference;
+      transition: transform 0.15s ease-out;
+      display: none;
+    }
+
+    @media (min-width: 769px) {
+      .cursor { display: block; }
+    }
+
+    .cursor-dot {
+      width: 16px;
+      height: 16px;
+      background: var(--foreground);
+      border-radius: 50%;
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    .cursor.hovering .cursor-dot {
+      transform: scale(2.5);
+      background: var(--primary);
+    }
+
+    .cursor-trail {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--foreground);
+      border-radius: 50%;
+      opacity: 0.5;
+      transition: all 0.5s ease-out;
+      display: none;
+    }
+
+    @media (min-width: 769px) {
+      .cursor-trail { display: block; }
+    }
+
+    .cursor-trail.hovering {
+      width: 60px;
+      height: 60px;
+      border-color: var(--primary);
+    }
+
+    /* Scroll Progress */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--secondary);
+      z-index: 100;
+    }
+
+    .scroll-progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.15s ease-out;
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 50;
+      transition: all 0.5s ease;
+      padding: 1.5rem 0;
+    }
+
+    nav.scrolled {
+      background: rgba(20, 20, 20, 0.8);
+      backdrop-filter: blur(16px);
+      padding: 1rem 0;
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+    }
+
+    .logo span {
+      color: var(--primary);
+    }
+
+    .nav-links {
+      display: none;
+      gap: 3rem;
+      list-style: none;
+    }
+
+    @media (min-width: 768px) {
+      .nav-links { display: flex; }
+    }
+
+    .nav-links a {
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-cta {
+      padding: 0.75rem 1.5rem;
+      border: 1px solid var(--foreground);
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: transparent;
+      color: var(--foreground);
+      transition: all 0.3s ease;
+    }
+
+    .nav-cta:hover {
+      background: var(--foreground);
+      color: var(--background);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 2rem;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: -50%;
+      background-image: 
+        linear-gradient(rgba(74, 222, 128, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74, 222, 128, 0.03) 1px, transparent 1px);
+      background-size: 100px 100px;
+      transition: transform 0.3s ease-out;
+    }
+
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.4;
+      animation: float 20s ease-in-out infinite;
+    }
+
+    .hero-orb-1 {
+      width: 500px;
+      height: 500px;
+      background: var(--primary);
+      top: 10%;
+      right: 10%;
+    }
+
+    .hero-orb-2 {
+      width: 400px;
+      height: 400px;
+      background: var(--accent);
+      bottom: 20%;
+      left: 5%;
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(30px, -30px) scale(1.05); }
+      50% { transform: translate(-20px, 20px) scale(0.95); }
+      75% { transform: translate(-30px, -20px) scale(1.02); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      max-width: 1200px;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease forwards;
+    }
+
+    .hero-label-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 12vw, 10rem);
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+      margin-bottom: 2rem;
+    }
+
+    .hero-title-line {
+      display: block;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease forwards;
+    }
+
+    .hero-title-line:nth-child(1) { animation-delay: 0.2s; }
+    .hero-title-line:nth-child(2) { animation-delay: 0.4s; }
+
+    .hero-title-italic {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .hero-title-outline {
+      -webkit-text-stroke: 2px var(--foreground);
+      color: transparent;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-description {
+      max-width: 600px;
+      margin: 0 auto 3rem;
+      color: var(--muted);
+      font-size: 1.125rem;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease 0.6s forwards;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease 0.8s forwards;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem 2rem;
+      background: var(--foreground);
+      color: var(--background);
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary);
+      transform: scale(1.05);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem 2rem;
+      background: transparent;
+      color: var(--foreground);
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--foreground);
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 3rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease 1s forwards;
+    }
+
+    .hero-scroll span {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+    }
+
+    .hero-scroll-line {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, var(--primary), transparent);
+      animation: scrollLine 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollLine {
+      0%, 100% { transform: scaleY(1); opacity: 1; }
+      50% { transform: scaleY(0.5); opacity: 0.5; }
+    }
+
+    .hero-decorations {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .hero-decoration {
+      position: absolute;
+      color: var(--primary);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      opacity: 0.5;
+    }
+
+    .hero-decoration-1 {
+      top: 20%;
+      left: 5%;
+      writing-mode: vertical-rl;
+      animation: float 10s ease-in-out infinite;
+    }
+
+    .hero-decoration-2 {
+      bottom: 30%;
+      right: 5%;
+      animation: float 12s ease-in-out infinite reverse;
+    }
+
+    /* Works Section */
+    .works {
+      padding: 8rem 2rem;
+      position: relative;
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 4rem;
+    }
+
+    @media (min-width: 768px) {
+      .section-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+    }
+
+    .section-label-line {
+      width: 40px;
+      height: 1px;
+      background: var(--primary);
+    }
+
+    .section-title {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .section-title-italic {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .works-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      position: relative;
+    }
+
+    @media (min-width: 768px) {
+      .works-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .work-card {
+      position: relative;
+      aspect-ratio: 4/3;
+      background: var(--card);
+      overflow: hidden;
+      cursor: none;
+    }
+
+    .work-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(74, 222, 128, 0.15), transparent 50%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .work-card:hover::before {
+      opacity: 1;
+    }
+
+    .work-card-content {
+      position: absolute;
+      inset: 0;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: linear-gradient(to top, rgba(20, 20, 20, 0.9), transparent);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .work-card:hover .work-card-content {
+      opacity: 1;
+    }
+
+    .work-card-number {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      font-size: 0.75rem;
+      color: var(--primary);
+      letter-spacing: 0.1em;
+    }
+
+    .work-card-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .work-card-category {
+      font-size: 0.875rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .work-card-corner {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--primary);
+      opacity: 0;
+      transition: all 0.5s ease;
+    }
+
+    .work-card:hover .work-card-corner {
+      opacity: 1;
+    }
+
+    .work-card-corner-tl {
+      top: 1rem;
+      left: 1rem;
+      border-right: none;
+      border-bottom: none;
+      transform: translate(-10px, -10px);
+    }
+
+    .work-card:hover .work-card-corner-tl {
+      transform: translate(0, 0);
+    }
+
+    .work-card-corner-br {
+      bottom: 1rem;
+      right: 1rem;
+      border-left: none;
+      border-top: none;
+      transform: translate(10px, 10px);
+    }
+
+    .work-card:hover .work-card-corner-br {
+      transform: translate(0, 0);
+    }
+
+    .work-card-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8rem;
+      font-weight: 700;
+      color: var(--secondary);
+      transition: transform 0.5s ease;
+    }
+
+    .work-card:hover .work-card-bg {
+      transform: scale(1.1);
+    }
+
+    /* About Section */
+    .about {
+      padding: 8rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-bg-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(10rem, 30vw, 25rem);
+      font-weight: 700;
+      color: var(--secondary);
+      opacity: 0.3;
+      pointer-events: none;
+      white-space: nowrap;
+      letter-spacing: -0.05em;
+    }
+
+    .about-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4rem;
+      margin-bottom: 6rem;
+    }
+
+    @media (min-width: 1024px) {
+      .about-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8rem;
+      }
+    }
+
+    .about-text h2 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 2rem;
+    }
+
+    .about-text p {
+      color: var(--muted);
+      font-size: 1.125rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+      align-content: center;
+    }
+
+    .stat {
+      text-align: center;
+      padding: 2rem;
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .stat:hover {
+      border-color: var(--primary);
+      background: rgba(74, 222, 128, 0.05);
+    }
+
+    .stat-number {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Marquee */
+    .marquee-container {
+      overflow: hidden;
+      padding: 2rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6rem;
+    }
+
+    .marquee {
+      display: flex;
+      animation: marquee 20s linear infinite;
+    }
+
+    .marquee:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-33.333%); }
+    }
+
+    .marquee-item {
+      flex-shrink: 0;
+      padding: 0 3rem;
+      font-size: 1.5rem;
+      font-weight: 300;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+    }
+
+    .marquee-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--primary);
+      border-radius: 50%;
+    }
+
+    /* Quote */
+    .quote {
+      text-align: center;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 4rem 0;
+    }
+
+    .quote-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-style: italic;
+      line-height: 1.4;
+      margin-bottom: 2rem;
+    }
+
+    .quote-author {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .quote-author-line {
+      width: 40px;
+      height: 1px;
+      background: var(--primary);
+    }
+
+    .quote-author-name {
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* Process Section */
+    .process {
+      padding: 8rem 2rem;
+      background: var(--card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .process-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .process-bg-number {
+      position: absolute;
+      top: 50%;
+      right: 5%;
+      transform: translateY(-50%);
+      font-size: clamp(15rem, 40vw, 30rem);
+      font-weight: 700;
+      color: var(--secondary);
+      opacity: 0.5;
+      pointer-events: none;
+      line-height: 1;
+      transition: all 0.5s ease;
+    }
+
+    .process-steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      position: relative;
+      z-index: 10;
+      margin-top: 4rem;
+    }
+
+    @media (min-width: 768px) {
+      .process-steps {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .process-steps {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .process-step {
+      padding: 2rem;
+      border: 1px solid var(--border);
+      transition: all 0.5s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .process-step::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.1), transparent);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .process-step:hover {
+      border-color: var(--primary);
+      transform: translateY(-10px);
+    }
+
+    .process-step:hover::before {
+      opacity: 1;
+    }
+
+    .process-step-number {
+      font-size: 0.75rem;
+      color: var(--primary);
+      letter-spacing: 0.2em;
+      margin-bottom: 1.5rem;
+    }
+
+    .process-step-icon {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 1.5rem;
+      color: var(--foreground);
+      transition: color 0.3s ease;
+    }
+
+    .process-step:hover .process-step-icon {
+      color: var(--primary);
+    }
+
+    .process-step-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .process-step-description {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Contact Section */
+    .contact {
+      padding: 8rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-bg-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.03;
+      background-image: 
+        radial-gradient(circle at 20% 50%, var(--primary) 1px, transparent 1px),
+        radial-gradient(circle at 80% 50%, var(--primary) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: patternMove 20s linear infinite;
+    }
+
+    @keyframes patternMove {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(60px); }
+    }
+
+    .contact-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .contact-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .contact-title {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .contact-subtitle {
+      color: var(--muted);
+      font-size: 1.125rem;
+    }
+
+    .contact-form {
+      display: grid;
+      gap: 2rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      .form-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .form-group {
+      position: relative;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 1rem 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      color: var(--foreground);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.3s ease;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+    }
+
+    .form-label {
+      position: absolute;
+      left: 0;
+      top: 1rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .form-input:focus + .form-label,
+    .form-input:not(:placeholder-shown) + .form-label {
+      top: -0.5rem;
+      font-size: 0.75rem;
+      color: var(--primary);
+    }
+
+    .form-line {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .form-input:focus ~ .form-line {
+      width: 100%;
+    }
+
+    textarea.form-input {
+      resize: none;
+      min-height: 150px;
+    }
+
+    .form-submit {
+      display: flex;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    .submit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1.25rem 3rem;
+      background: var(--foreground);
+      color: var(--background);
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border: none;
+      transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary);
+      transform: scale(1.05);
+    }
+
+    .submit-btn svg {
+      transition: transform 0.3s ease;
+    }
+
+    .submit-btn:hover svg {
+      transform: translateX(5px);
+    }
+
+    .contact-socials {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 4rem;
+      padding-top: 4rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .social-link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+      transition: color 0.3s ease;
+    }
+
+    .social-link:hover {
+      color: var(--primary);
+    }
+
+    /* Footer */
+    footer {
+      padding: 4rem 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .footer-top {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      margin-bottom: 4rem;
+    }
+
+    @media (min-width: 768px) {
+      .footer-top {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+    }
+
+    .footer-brand h3 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-brand h3 span {
+      color: var(--primary);
+    }
+
+    .footer-brand p {
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3rem;
+    }
+
+    .footer-links-section h4 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .footer-links-section ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .footer-links-section a {
+      font-size: 0.875rem;
+      color: var(--foreground);
+      transition: color 0.3s ease;
+    }
+
+    .footer-links-section a:hover {
+      color: var(--primary);
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (min-width: 768px) {
+      .footer-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    .footer-copyright {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .footer-time {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .footer-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary);
+    }
+
+    .footer-status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .back-to-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 50px;
+      height: 50px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--foreground);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .back-to-top.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .back-to-top:hover {
+      background: var(--primary);
+      color: var(--background);
+      border-color: var(--primary);
+    }
+
+    /* Animations for scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s ease;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Custom Cursor -->
+  <div class="cursor" id="cursor">
+    <div class="cursor-dot"></div>
+  </div>
+  <div class="cursor-trail" id="cursorTrail"></div>
+
+  <!-- Scroll Progress -->
+  <div class="scroll-progress">
+    <div class="scroll-progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav id="nav">
+    <div class="nav-container">
+      <a href="#" class="logo">NEXUS<span>.</span></a>
+      <ul class="nav-links">
+        <li><a href="#works">Works</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <button class="nav-cta">Let's Talk</button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <div class="hero-grid" id="heroGrid"></div>
+      <div class="hero-orb hero-orb-1"></div>
+      <div class="hero-orb hero-orb-2"></div>
+    </div>
+    
+    <div class="hero-decorations">
+      <span class="hero-decoration hero-decoration-1">Digital Artistry</span>
+      <span class="hero-decoration hero-decoration-2">Est. 2024</span>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-label">
+        <span class="hero-label-dot"></span>
+        <span>Creative Studio</span>
+      </div>
+      
+      <h1 class="hero-title">
+        <span class="hero-title-line">We Create</span>
+        <span class="hero-title-line">
+          <span class="hero-title-italic">Digital</span>
+          <span class="hero-title-outline"> Art</span>
+        </span>
+      </h1>
+      
+      <p class="hero-description">
+        Crafting immersive digital experiences that blur the line between 
+        technology and art. We transform visions into unforgettable journeys.
+      </p>
+      
+      <div class="hero-buttons">
+        <button class="btn-primary">
+          <span>Explore Works</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+        <button class="btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <span>Watch Reel</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="hero-scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- Works Section -->
+  <section class="works" id="works">
+    <div class="section-header">
+      <div>
+        <div class="section-label">
+          <span class="section-label-line"></span>
+          <span>Selected Projects</span>
+        </div>
+        <h2 class="section-title">
+          Featured <span class="section-title-italic">Works</span>
+        </h2>
+      </div>
+      <button class="btn-secondary">View All Projects</button>
+    </div>
+
+    <div class="works-grid">
+      <div class="work-card reveal" data-index="0">
+        <div class="work-card-bg">01</div>
+        <div class="work-card-corner work-card-corner-tl"></div>
+        <div class="work-card-corner work-card-corner-br"></div>
+        <div class="work-card-content">
+          <span class="work-card-number">001</span>
+          <h3 class="work-card-title">Ethereal Visions</h3>
+          <span class="work-card-category">Brand Identity</span>
+        </div>
+      </div>
+
+      <div class="work-card reveal" data-index="1">
+        <div class="work-card-bg">02</div>
+        <div class="work-card-corner work-card-corner-tl"></div>
+        <div class="work-card-corner work-card-corner-br"></div>
+        <div class="work-card-content">
+          <span class="work-card-number">002</span>
+          <h3 class="work-card-title">Neural Pathways</h3>
+          <span class="work-card-category">Interactive Experience</span>
+        </div>
+      </div>
+
+      <div class="work-card reveal" data-index="2">
+        <div class="work-card-bg">03</div>
+        <div class="work-card-corner work-card-corner-tl"></div>
+        <div class="work-card-corner work-card-corner-br"></div>
+        <div class="work-card-content">
+          <span class="work-card-number">003</span>
+          <h3 class="work-card-title">Chromatic Shift</h3>
+          <span class="work-card-category">Motion Design</span>
+        </div>
+      </div>
+
+      <div class="work-card reveal" data-index="3">
+        <div class="work-card-bg">04</div>
+        <div class="work-card-corner work-card-corner-tl"></div>
+        <div class="work-card-corner work-card-corner-br"></div>
+        <div class="work-card-content">
+          <span class="work-card-number">004</span>
+          <h3 class="work-card-title">Quantum Dreams</h3>
+          <span class="work-card-category">Digital Art</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="about" id="about">
+    <div class="about-bg-text">NEXUS</div>
+    
+    <div class="about-container">
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <div class="section-label">
+            <span class="section-label-line"></span>
+            <span>About Us</span>
+          </div>
+          <h2>We are a collective of <span class="font-serif" style="font-style: italic;">dreamers</span> and <span class="font-serif" style="font-style: italic;">makers</span></h2>
+          <p>
+            At NEXUS, we believe in the power of digital artistry to transform 
+            how people experience brands and ideas. Our multidisciplinary team 
+            combines cutting-edge technology with timeless design principles.
+          </p>
+          <p>
+            Every project is an opportunity to push boundaries, challenge 
+            conventions, and create something that resonates on a deeper level.
+          </p>
+        </div>
+        
+        <div class="about-stats reveal">
+          <div class="stat">
+            <div class="stat-number" data-target="150">0</div>
+            <div class="stat-label">Projects Completed</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number" data-target="12">0</div>
+            <div class="stat-label">Years Experience</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number" data-target="40">0</div>
+            <div class="stat-label">Team Members</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number" data-target="25">0</div>
+            <div class="stat-label">Awards Won</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Marquee -->
+      <div class="marquee-container reveal">
+        <div class="marquee">
+          <div class="marquee-item">
+            Brand Strategy <span class="marquee-dot"></span>
+            Visual Design <span class="marquee-dot"></span>
+            Motion Graphics <span class="marquee-dot"></span>
+            3D Animation <span class="marquee-dot"></span>
+            Web Development <span class="marquee-dot"></span>
+            UX Design <span class="marquee-dot"></span>
+          </div>
+          <div class="marquee-item">
+            Brand Strategy <span class="marquee-dot"></span>
+            Visual Design <span class="marquee-dot"></span>
+            Motion Graphics <span class="marquee-dot"></span>
+            3D Animation <span class="marquee-dot"></span>
+            Web Development <span class="marquee-dot"></span>
+            UX Design <span class="marquee-dot"></span>
+          </div>
+          <div class="marquee-item">
+            Brand Strategy <span class="marquee-dot"></span>
+            Visual Design <span class="marquee-dot"></span>
+            Motion Graphics <span class="marquee-dot"></span>
+            3D Animation <span class="marquee-dot"></span>
+            Web Development <span class="marquee-dot"></span>
+            UX Design <span class="marquee-dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quote -->
+      <div class="quote reveal">
+        <p class="quote-text">
+          "Design is not just what it looks like and feels like. 
+          Design is how it works."
+        </p>
+        <div class="quote-author">
+          <span class="quote-author-line"></span>
+          <span class="quote-author-name">Steve Jobs</span>
+          <span class="quote-author-line"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Process Section -->
+  <section class="process" id="process">
+    <div class="process-bg-number" id="processBgNumber">01</div>
+    
+    <div class="process-container">
+      <div class="section-header">
+        <div>
+          <div class="section-label">
+            <span class="section-label-line"></span>
+            <span>Our Approach</span>
+          </div>
+          <h2 class="section-title">
+            The Echo<span style="font-size: 0.5em; vertical-align: super;">TM</span> <span class="section-title-italic">Method</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="process-steps">
+        <div class="process-step reveal" data-step="01">
+          <span class="process-step-number">01</span>
+          <svg class="process-step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <h3 class="process-step-title">Discover</h3>
+          <p class="process-step-description">
+            Deep dive into your brand, audience, and objectives to uncover insights.
+          </p>
+        </div>
+
+        <div class="process-step reveal" data-step="02">
+          <span class="process-step-number">02</span>
+          <svg class="process-step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          <h3 class="process-step-title">Ideate</h3>
+          <p class="process-step-description">
+            Generate innovative concepts that push creative boundaries.
+          </p>
+        </div>
+
+        <div class="process-step reveal" data-step="03">
+          <span class="process-step-number">03</span>
+          <svg class="process-step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+          <h3 class="process-step-title">Create</h3>
+          <p class="process-step-description">
+            Bring ideas to life with meticulous attention to craft and detail.
+          </p>
+        </div>
+
+        <div class="process-step reveal" data-step="04">
+          <span class="process-step-number">04</span>
+          <svg class="process-step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          <h3 class="process-step-title">Deliver</h3>
+          <p class="process-step-description">
+            Launch with precision and provide ongoing support for success.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="contact" id="contact">
+    <div class="contact-bg-pattern"></div>
+    
+    <div class="contact-container">
+      <div class="contact-header reveal">
+        <div class="section-label" style="justify-content: center;">
+          <span class="section-label-line"></span>
+          <span>Get In Touch</span>
+          <span class="section-label-line"></span>
+        </div>
+        <h2 class="contact-title">Let's Create <span class="font-serif" style="font-style: italic;">Together</span></h2>
+        <p class="contact-subtitle">Have a project in mind? We'd love to hear about it.</p>
+      </div>
+
+      <form class="contact-form reveal" id="contactForm">
+        <div class="form-row">
+          <div class="form-group">
+            <input type="text" class="form-input" id="name" placeholder=" " required>
+            <label class="form-label" for="name">Your Name</label>
+            <div class="form-line"></div>
+          </div>
+          <div class="form-group">
+            <input type="email" class="form-input" id="email" placeholder=" " required>
+            <label class="form-label" for="email">Email Address</label>
+            <div class="form-line"></div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <input type="text" class="form-input" id="subject" placeholder=" ">
+          <label class="form-label" for="subject">Subject</label>
+          <div class="form-line"></div>
+        </div>
+        
+        <div class="form-group">
+          <textarea class="form-input" id="message" placeholder=" " required></textarea>
+          <label class="form-label" for="message">Your Message</label>
+          <div class="form-line"></div>
+        </div>
+        
+        <div class="form-submit">
+          <button type="submit" class="submit-btn">
+            <span>Send Message</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="contact-socials reveal">
+        <a href="#" class="social-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/>
+          </svg>
+          <span>Twitter</span>
+        </a>
+        <a href="#" class="social-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+          </svg>
+          <span>Instagram</span>
+        </a>
+        <a href="#" class="social-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/>
+            <rect x="2" y="9" width="4" height="12"/>
+            <circle cx="4" cy="4" r="2"/>
+          </svg>
+          <span>LinkedIn</span>
+        </a>
+        <a href="#" class="social-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <h3>NEXUS<span>.</span></h3>
+          <p>Crafting digital experiences since 2012</p>
+        </div>
+        
+        <div class="footer-links">
+          <div class="footer-links-section">
+            <h4>Navigation</h4>
+            <ul>
+              <li><a href="#works">Works</a></li>
+              <li><a href="#about">About</a></li>
+              <li><a href="#process">Process</a></li>
+              <li><a href="#contact">Contact</a></li>
+            </ul>
+          </div>
+          <div class="footer-links-section">
+            <h4>Services</h4>
+            <ul>
+              <li><a href="#">Brand Strategy</a></li>
+              <li><a href="#">Visual Design</a></li>
+              <li><a href="#">Development</a></li>
+              <li><a href="#">Motion</a></li>
+            </ul>
+          </div>
+          <div class="footer-links-section">
+            <h4>Legal</h4>
+            <ul>
+              <li><a href="#">Privacy Policy</a></li>
+              <li><a href="#">Terms of Service</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <p class="footer-copyright">&copy; 2024 NEXUS. All rights reserved.</p>
+        <div class="footer-meta">
+          <div class="footer-time">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span id="currentTime">00:00:00</span>
+          </div>
+          <div class="footer-status">
+            <span class="footer-status-dot"></span>
+            <span>Available for projects</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to Top -->
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <script>
+    // Custom Cursor
+    const cursor = document.getElementById('cursor');
+    const cursorTrail = document.getElementById('cursorTrail');
+    let mouseX = 0, mouseY = 0;
+    let trailX = 0, trailY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursor.style.left = mouseX + 'px';
+      cursor.style.top = mouseY + 'px';
+      cursor.style.transform = 'translate(-50%, -50%)';
+    });
+
+    // Smooth trail animation
+    function animateTrail() {
+      trailX += (mouseX - trailX) * 0.15;
+      trailY += (mouseY - trailY) * 0.15;
+      cursorTrail.style.left = trailX + 'px';
+      cursorTrail.style.top = trailY + 'px';
+      cursorTrail.style.transform = 'translate(-50%, -50%)';
+      requestAnimationFrame(animateTrail);
+    }
+    animateTrail();
+
+    // Hover effects
+    const hoverElements = document.querySelectorAll('a, button, [data-hover]');
+    hoverElements.forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.classList.add('hovering');
+        cursorTrail.classList.add('hovering');
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.classList.remove('hovering');
+        cursorTrail.classList.remove('hovering');
+      });
+    });
+
+    // Scroll Progress
+    const progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollPercent = (scrollTop / docHeight) * 100;
+      progressBar.style.width = scrollPercent + '%';
+    });
+
+    // Navigation scroll effect
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 100) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    });
+
+    // Hero parallax grid
+    const heroGrid = document.getElementById('heroGrid');
+    document.querySelector('.hero').addEventListener('mousemove', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 30;
+      const y = ((e.clientY - rect.top) / rect.height - 0.5) * 30;
+      heroGrid.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    // Work card spotlight effect
+    const workCards = document.querySelectorAll('.work-card');
+    workCards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        card.style.setProperty('--mouse-x', x + '%');
+        card.style.setProperty('--mouse-y', y + '%');
+      });
+    });
+
+    // Animate stats on scroll
+    const stats = document.querySelectorAll('.stat-number');
+    let statsAnimated = false;
+
+    function animateStats() {
+      stats.forEach(stat => {
+        const target = parseInt(stat.dataset.target);
+        const duration = 2000;
+        const start = performance.now();
+        
+        function update(currentTime) {
+          const elapsed = currentTime - start;
+          const progress = Math.min(elapsed / duration, 1);
+          const easeOut = 1 - Math.pow(1 - progress, 3);
+          stat.textContent = Math.floor(target * easeOut) + '+';
+          
+          if (progress < 1) {
+            requestAnimationFrame(update);
+          }
+        }
+        requestAnimationFrame(update);
+      });
+    }
+
+    // Process step hover
+    const processSteps = document.querySelectorAll('.process-step');
+    const processBgNumber = document.getElementById('processBgNumber');
+    processSteps.forEach(step => {
+      step.addEventListener('mouseenter', () => {
+        processBgNumber.textContent = step.dataset.step;
+      });
+    });
+
+    // Scroll reveal
+    const revealElements = document.querySelectorAll('.reveal');
+    
+    function checkReveal() {
+      revealElements.forEach(el => {
+        const elementTop = el.getBoundingClientRect().top;
+        const windowHeight = window.innerHeight;
+        
+        if (elementTop < windowHeight - 100) {
+          el.classList.add('active');
+          
+          // Trigger stats animation when about section is visible
+          if (el.closest('.about-stats') && !statsAnimated) {
+            statsAnimated = true;
+            animateStats();
+          }
+        }
+      });
+    }
+    
+    window.addEventListener('scroll', checkReveal);
+    checkReveal(); // Check on load
+
+    // Back to top
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 500) {
+        backToTop.classList.add('visible');
+      } else {
+        backToTop.classList.remove('visible');
+      }
+    });
+    
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Current time
+    function updateTime() {
+      const now = new Date();
+      const timeString = now.toLocaleTimeString('en-US', { 
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      document.getElementById('currentTime').textContent = timeString;
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    // Form submission
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('Thank you for your message! We will get back to you soon.');
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
